@@ -25,34 +25,46 @@ body {
   grid-template-columns: repeat(8, 40px);
   grid-template-rows: repeat(8, 40px);
   padding: 10px;
-  color: white;
-  font-weight: 800;
-
+  
   column-gap: 5px;
   row-gap: 5px;
 }
 
 .tile {
+  color: white;
+  font-weight: 800;
+  font-size: 15px;
+  background-color: inherit;
   border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
+  transition-duration: 150ms;
 }
 
 .letter-tile {
   border: 2px solid gray;
+  user-select: none;
 }
 
-.red-tile {
+.red {
   background-color: rgb(255, 51, 51);
+  border: 2px solid rgb(255, 51, 51);
 }
 
-.yellow-tile {
+.yellow {
   background-color: rgb(255, 208, 53);
+  border: 2px solid rgb(255, 208, 53);
 }
 
-.green-tile {
+.green {
   background-color: rgb(118, 201, 63);
+  border: 2px solid rgb(118, 201, 63);
+}
+
+.final {
+  pointer-events: all;
 }
 
 .keyboard {
@@ -85,8 +97,9 @@ body {
   align-items: center;
   flex: 1;
   height: 50px;
-  background-color: rgb(52, 147, 255);
-  border: none;
+  /* background-color: rgb(52, 147, 255); */
+  background-color: inherit;
+  border: 2px solid gray;
   border-radius: 5px;
   color: rgb(255, 255, 255);
   font-weight: 800;
@@ -119,4 +132,21 @@ body {
     'wght' 400,
     'GRAD' 0,
     'opsz' 24
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+p {
+  color: white;
+  font-weight: 800;
+  font-size: 24px;
+}
+
+.message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 50px;
 }
