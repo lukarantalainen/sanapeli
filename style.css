@@ -150,3 +150,7 @@ p {
   align-items: center;
   height: 50px;
 }
+
+.red-text {
+  color: rgb(255, 51, 51);
+}

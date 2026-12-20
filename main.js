@@ -215,6 +215,14 @@ function correctAnswer() {
   cycleEnterAndNewGame();
 }
 
+function isRealWord(word) {
+  if (wordset.includes(word)) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
 function submitAnswer() {
   if (state.x < WORDLENGTH) {
     return;
@@ -231,12 +239,34 @@ function submitAnswer() {
   }
   guess = guess.toLowerCase();
 
+  if (!isRealWord(guess)) {
+    setLetterColor();
+    return;
+  }
+
+
   const answer = getWord();
 
   setIndicators(answer, guess);
 
   resetX();
   incrementY();
+}
+
+function resetTileColor() {
+  const y = state.y;
+  for (let x = 0; x < WORDLENGTH; ++x) {
+    const tile = getTile(x, y);
+    tile.setAttribute("class", "letter-tile tile");
+  }
+}
+
+function setLetterColor() {
+  const y = state.y;
+  for (let x = 0; x < WORDLENGTH; ++x) {
+    const tile = getTile(x, y);
+    tile.setAttribute("class", "letter-tile tile red-text");
+  }
 }
 
 function showMessage(message) {
@@ -251,6 +281,7 @@ function outOfGuesses() {
 }
 
 function eraseLetter() {
+  resetTileColor();
   decrementX();
   const x = state.x;
   const y = state.y;
