@@ -1,0 +1,12 @@
+================================================================================
+Nykysuomen sanalista © by Kotimaisten kielten keskus
+================================================================================
+Source: https://kaino.kotus.fi/lataa/nykysuomensanalista2024.txt
+Updated: 30.4.2024
+License: Creative Commons Attribution 4.0 International License (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+
+Attribution:
+Nykysuomen sanalista. Kotimaisten kielten keskus. Päivitetty 30.4.2024 
+[viitattu 16.12.2026]. Saatavissa https://kaino.kotus.fi/lataa/nykysuomensanalista2024.txt
+
