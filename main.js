@@ -3,6 +3,7 @@ function generateGrid() {
   for (let i = 0; i < GUESSLIMIT; ++i) {
     for (let j = 0; j < WORDLENGTH; ++j) {
       const tile = document.createElement("button");
+      tile.type = "button";
       tile.setAttribute("id", `${i}-${j}`);
       tile.setAttribute("class", "letter-tile tile");
       tile.addEventListener("click", cycleColor);
@@ -85,7 +86,7 @@ function cycleColor(event) {
   } else {
     const colorNum = (currentColor + 1) % 4;
     const newColor = colors[colorNum];
-    this.setAttribute("class", `letter-tile tile final ${newColor}`);
+    tile.setAttribute("class", `letter-tile tile final ${newColor}`);
   }
 }
 
@@ -216,21 +217,20 @@ function correctAnswer() {
 }
 
 function isRealWord(word) {
-  if (wordset.includes(word)) {
-    return true;
-  } else {
-    return false;
-  }
+  return wordset.includes(word);
 }
 
 function submitAnswer() {
   if (state.x < WORDLENGTH) {
     return;
   }
+
   const y = state.y;
   if (y === GUESSLIMIT - 1) {
     outOfGuesses();
+    return;
   }
+
   let guess = "";
   for (let x = 0; x < 5; ++x) {
     const tile = getTile(x, y);
