@@ -15,26 +15,27 @@ body {
 
 .game {
   width: 100%;
-  max-height: 1000px;
+  height: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  justify-content: space-around;
   align-items: center;
 }
 
-
-
 .board-container {
-  height: 600px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  width: 100%;
 }
 
 .word-grid {
   display: grid;
-  grid-template-columns: repeat(8, 50px);
-  grid-template-rows: repeat(8, 50px);
+  height: 500px;
+  width: 500px;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
   padding: 10px;
 
   column-gap: 5px;
@@ -65,8 +66,8 @@ body {
 }
 
 .yellow {
-  background-color: rgb(255, 208, 53);
-  border: 2px solid rgb(255, 208, 53);
+  background-color: #FFC100;
+  border: 2px solid #FFC100;
 }
 
 .green {
@@ -82,18 +83,11 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  margin: 10px;
   gap: 5px;
   padding: 5px;
   border-radius: 15px;
   align-items: center;
   width: 500px;
-}
-
-@media (max-width: 600px) {
-  .keyboard {
-    width: 100%;
-  }
 }
 
 .spacer {
@@ -134,12 +128,8 @@ body {
   flex: 1.5;
 }
 
-.keyboard-key:hover {
-  filter: brightness(80%);
-}
-
 .keyboard-key:active {
-  transform: scale(90%);
+  transform: scale(95%);
 }
 
 .material-symbols-outlined {
@@ -169,4 +159,37 @@ p {
 
 .red-text {
   color: rgb(255, 51, 51);
+}
+
+@media (max-width: 600px) {
+  .word-grid {
+    width: 450px;
+    height: 450px;
+  }
+
+  .keyboard {
+    width: 100%;
+  }
+
+  .keyboard-key {
+    transition: 
+      filter 0ms ease;
+  }
+
+  .keyboard-key:active {
+    transform: none;
+    filter: brightness(85%);
+  }
+}
+
+@media (max-width: 500px) {
+  .word-grid {
+    width: 400px;
+    height: 400px;
+  }
+
+  .keyboard {
+    width: 100%;
+  }
+
 }
