@@ -9,7 +9,6 @@ let keyboardInitialized = false;
 const allowed = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "Ä", "Ö"];
 const colors = ["green", "yellow", "red"];
 
-
 let state = {
   x: 0,
   y: 0,
@@ -172,15 +171,12 @@ function changeRowColor(row, color) {
   }
 }
 
-function cycleEnterAndNewGame() {
+function updateEnter() {
   const enter = document.getElementById("enter");
-  const newGame = document.getElementById("new-game");
-  if (enter) {
-    enter.setAttribute("id", "new-game");
+  if (state.gameEnded) {
     enter.textContent = "Uusi?";
   } else {
-    newGame.setAttribute("id", "enter");
-    newGame.textContent = "Enter";
+    enter.textContent = "Enter";
   }
 }
 
@@ -194,7 +190,7 @@ function correctAnswer() {
   changeRowColor(state.y, "green");
   showMessage("Onnittelut, ratkaisit sanan!");
   state.gameEnded = true;
-  cycleEnterAndNewGame();
+  updateEnter();
 }
 
 function isRealWord(word) {
@@ -206,7 +202,7 @@ function submitAnswer() {
     return;
   }
   
-  const y = state.y;
+  const y = state.y; 
   
   let guess = "";
   for (let x = 0; x < WORDLENGTH; ++x) {
@@ -224,7 +220,7 @@ function submitAnswer() {
   resetX();
   incrementY();
 
-  if (y === GUESSLIMIT) {
+  if (state.y === GUESSLIMIT) {
     outOfGuesses();
     return;
   }
@@ -255,7 +251,7 @@ function showMessage(message) {
 function outOfGuesses() {
   state.gameEnded = true;
   showMessage("Yritykset loppuivat kesken.");
-  cycleEnterAndNewGame();
+  updateEnter();
 }
 
 function eraseLetter() {
@@ -290,6 +286,7 @@ function initializeKeyboard() {
   for (let element of elements) {
     element.addEventListener("click", (event) => {
       const key = event.currentTarget.id;
+      event.currentTarget.blur();
       document.dispatchEvent(new CustomEvent("keyPressed", {
         detail: { key }
       }));
@@ -322,24 +319,27 @@ function newGame() {
   setWord();
   initializeState();
   initializeMessageBox();
+  updateEnter();
 }
 
 initializeKeyboard();
 newGame();
 
 document.addEventListener("keyPressed", (event) => {
-  if (state.gameEnded) return;
   const key = event.detail.key;
   if (key.toUpperCase() === "ENTER") {
-    submitAnswer();
+    if (!state.gameEnded) {
+      submitAnswer();
+    } else {
+      newGame();
+    }
     return;
   } else if (key.toUpperCase() === "BACKSPACE") {
     eraseLetter();
     return;
-  } else if (key.toUpperCase() === "NEW-GAME") {
-    newGame();
-    return;
   }
+
+  if (state.gameEnded) return;
 
   const x = state.x;
   const y = state.y;
