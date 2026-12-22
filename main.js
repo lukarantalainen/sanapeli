@@ -1,119 +1,80 @@
-function generateGrid() {
-  const grid = document.getElementById("word-grid");
-  for (let i = 0; i < GUESSLIMIT; ++i) {
-    for (let j = 0; j < WORDLENGTH; ++j) {
+let tiles = []
+const grid = document.getElementById("word-grid");
+const WORDLENGTH = 5;
+const GUESSLIMIT = 8;
+const words = await fetchJSONData();
+const wordset = words.fiveLetterWords;
+let keyboardInitialized = false;
+
+const colors = ["green", "yellow", "red"];
+
+let state = {
+  x: 0,
+  y: 0,
+  gameStarted: false,
+};
+
+function generateWordTiles(width, height) {
+  for (let y = 0; y < height; ++y) {
+    tiles[y] = [];
+    for (let x = 0; x < width; ++x) {
       const tile = document.createElement("button");
       tile.type = "button";
-      tile.setAttribute("id", `${i}-${j}`);
-      tile.setAttribute("class", "letter-tile tile");
+      tile.id = `${y}-${x}`;
+      tile.setAttribute("class", "letter-tile tile default");
       tile.addEventListener("click", cycleColor);
 
-      grid.append(tile);
+      tiles[y][x] = tile;
     }
+  }
+}
 
-    const colors = ["green", "yellow", "red"];
-    for (let j = 0; j < 3; ++j) {
+function generateIndicatorTiles(width, height) {
+  for (let y = 0; y < height; ++y) {
+    for (let x = width; x < width + 3; ++x) {
       const tile = document.createElement("div");
-      tile.setAttribute("id", `${i}-${j + WORDLENGTH}`);
-
-      const color = colors[j];
+      tile.id = `${y}-${x}`;
+      
+      const color = colors[x-width];
       tile.setAttribute("class", `tile ${color}`);
-
-      grid.append(tile);
+    
+      tiles[y][x] = tile;    
     }
   }
 }
 
-function resetGrid() {
-  for (let i = 0; i < GUESSLIMIT; ++i) {
-    for (let j = 0; j < WORDLENGTH; ++j) {
-      const x = j;
-      const y = i;
-      const tile = getTile(x, y);
-      tile.textContent = "";
-      tile.setAttribute("class", "letter-tile tile");
-    }
-  }
-
-  const colors = ["green", "yellow", "red"];
-  for (let y = 0; y < GUESSLIMIT; ++y) {
-    for (let x = 0; x < 3; ++x) {
-      const tile = getTile(x + WORDLENGTH, y);
-      const color = colors[x];
-      tile.setAttribute("class", `tile ${color}`);
-      tile.textContent = "";
-    }
-  }
-}
-
-function newGame() {
-  setWord(true);
-  resetState();
-  resetGrid();
-  cycleEnterAndNewGame();
-  resetMessageBox();
-}
-
-function resetState() {
-  resetX();
-  resetY();
-}
-
-function initializeKeyboard() {
-  const elements = document.getElementsByClassName("keyboard-key");
-  for (let element of elements) {
-    element.addEventListener("click", (event) => {
-      const key = event.currentTarget.id;
-      document.dispatchEvent(new CustomEvent("keyPressed", {
-        detail: { key }
-      }));
-    })
-  }
+function getTile(x, y) {
+  return tiles[y][x];
 }
 
 function cycleColor(event) {
   const tile = event.currentTarget;
   if (!tile.className.includes("final")) return;
   const colors = ["green", "yellow", "red", "default"];
-  let currentColor = -1;
+  let currentColor = 0;
   for (let i = 0; i < colors.length; ++i) {
     if (tile.className.includes(colors[i])) {
       currentColor = i;
     }
   }
-  if (currentColor == -1) {
-    tile.setAttribute("class", "letter-tile tile final green")
-  } else {
-    const colorNum = (currentColor + 1) % 4;
-    const newColor = colors[colorNum];
-    tile.setAttribute("class", `letter-tile tile final ${newColor}`);
-  }
+
+  const colorNum = (currentColor + 1) % colors.length;
+  const newColor = colors[colorNum];
+  tile.classList.remove(...colors);
+  tile.classList.add(newColor);
 }
 
-const WORDLENGTH = 5;
-const GUESSLIMIT = 8;
-const words = (await fetchJSONData())[0];
-const wordset = words.fiveLetterWords;
-
-setWord();
-
-
-function setWord(override) {
-  if (!localStorage.getItem("word") || override) {
+function setWord() {
+  if (!state.gameStarted) {
     let word = wordset[Math.floor(Math.random() * wordset.length)]
     localStorage.setItem("word", word);
   }
-  console.log(localStorage.getItem("word"));
+  console.log(getWord());
 }
 
 function getWord() {
   return localStorage.getItem("word");
 }
-
-let state = {
-  x: 0,
-  y: 0
-};
 
 function incrementX() {
   if (state.x < WORDLENGTH) {
@@ -128,7 +89,9 @@ function decrementX() {
 }
 
 function incrementY() {
-  ++state.y;
+  if (state.y < GUESSLIMIT) {
+    ++state.y;
+  }
 }
 
 function resetX() {
@@ -137,11 +100,6 @@ function resetX() {
 
 function resetY() {
   state.y = 0;
-}
-
-function getTile(x, y) {
-  const tile = document.getElementById(`${y}-${x}`);
-  return tile;
 }
 
 function setIndicators(answer, guess) {
@@ -187,7 +145,8 @@ function changeRowColor(row, color) {
     const x = i;
     const y = row;
     const tile = getTile(x, y);
-    tile.setAttribute("class", `letter-tile tile final ${color}`)
+    tile.classList.remove(...colors);
+    tile.classList.add(color);
   }
 }
 
@@ -234,7 +193,7 @@ function submitAnswer() {
   let guess = "";
   for (let x = 0; x < 5; ++x) {
     const tile = getTile(x, y);
-    tile.setAttribute("class", "letter-tile tile final")
+    tile.classList.add("final");
     guess += tile.textContent;
   }
   guess = guess.toLowerCase();
@@ -253,11 +212,11 @@ function submitAnswer() {
   incrementY();
 }
 
-function resetTileColor() {
+function resetTileTextColor() {
   const y = state.y;
   for (let x = 0; x < WORDLENGTH; ++x) {
     const tile = getTile(x, y);
-    tile.setAttribute("class", "letter-tile tile");
+    tile.classList.remove("red-text");
   }
 }
 
@@ -265,7 +224,7 @@ function setLetterColor() {
   const y = state.y;
   for (let x = 0; x < WORDLENGTH; ++x) {
     const tile = getTile(x, y);
-    tile.setAttribute("class", "letter-tile tile red-text");
+    tile.classList.add("red-text");
   }
 }
 
@@ -281,12 +240,41 @@ function outOfGuesses() {
 }
 
 function eraseLetter() {
-  resetTileColor();
+  resetTileTextColor();
   decrementX();
   const x = state.x;
   const y = state.y;
   const tile = getTile(x, y);
   tile.textContent = "";
+}
+
+function generateGrid() {
+  generateWordTiles(WORDLENGTH, GUESSLIMIT);
+  generateIndicatorTiles(WORDLENGTH, GUESSLIMIT);
+  
+  for (let i = 0; i < tiles.length; ++i) {
+    for (let j = 0; j < tiles[0].length; ++j) {
+      const tile = tiles[i][j];
+      grid.append(tile);
+    }
+  }
+}
+
+async function fetchJSONData() {
+  try {
+    const response = await fetch("./words.json");
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const data = await response.json()
+
+    return data;
+  }
+  catch (error) {
+    console.error("Failed to load fetch data:", error);
+  }
 }
 
 document.addEventListener("keyPressed", (event) => {
@@ -312,6 +300,7 @@ document.addEventListener("keyPressed", (event) => {
   if (!allowed.includes(key)) return;
   const tile = getTile(x, y);
   tile.textContent = event.detail.key;
+  localStorage.setItem("tiles", JSON.stringify(tiles));
   incrementX();
 }
 )
@@ -323,23 +312,37 @@ document.addEventListener("keydown", (event) => {
   }));
 })
 
-generateGrid();
-initializeKeyboard();
-
-async function fetchJSONData() {
-  try {
-    const response = await fetch("./words.json");
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const data = await response.json()
-
-    return data;
+function initializeKeyboard() {
+  if (keyboardInitialized) return;
+  const elements = document.getElementsByClassName("keyboard-key");
+  for (let element of elements) {
+    element.addEventListener("click", (event) => {
+      const key = event.currentTarget.id;
+      document.dispatchEvent(new CustomEvent("keyPressed", {
+        detail: { key }
+      }));
+    })
   }
-  catch (error) {
-    console.error("Failed to load fetch data:", error);
-  }
+  keyboardInitialized = true;
 }
 
+function resetGrid() {
+  grid.replaceChildren();
+  generateGrid();
+}
+
+function resetState() {
+  resetX();
+  resetY();
+  state.gameStarted = false;
+}
+
+function newGame() {
+  resetGrid();
+  setWord();
+  resetState();
+  resetMessageBox();
+}
+
+initializeKeyboard();
+newGame();
