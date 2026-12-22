@@ -6,12 +6,15 @@ const words = await fetchJSONData();
 const wordset = words.fiveLetterWords;
 let keyboardInitialized = false;
 
+const allowed = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "Ä", "Ö"];
 const colors = ["green", "yellow", "red"];
+
 
 let state = {
   x: 0,
   y: 0,
-  gameStarted: false,
+  gameEnded: true,
+  word: "",
 };
 
 function generateWordTiles(width, height) {
@@ -34,11 +37,11 @@ function generateIndicatorTiles(width, height) {
     for (let x = width; x < width + 3; ++x) {
       const tile = document.createElement("div");
       tile.id = `${y}-${x}`;
-      
-      const color = colors[x-width];
+
+      const color = colors[x - width];
       tile.setAttribute("class", `tile ${color}`);
-    
-      tiles[y][x] = tile;    
+
+      tiles[y][x] = tile;
     }
   }
 }
@@ -65,15 +68,15 @@ function cycleColor(event) {
 }
 
 function setWord() {
-  if (!state.gameStarted) {
-    let word = wordset[Math.floor(Math.random() * wordset.length)]
-    localStorage.setItem("word", word);
-  }
+  let word = wordset[Math.floor(Math.random() * wordset.length)]
+  localStorage.setItem("word", word);
+  state.word = word;
+
   console.log(getWord());
 }
 
 function getWord() {
-  return localStorage.getItem("word");
+  return state.word;
 }
 
 function incrementX() {
@@ -102,41 +105,60 @@ function resetY() {
   state.y = 0;
 }
 
-function setIndicators(answer, guess) {
-  if (answer.length != guess.length) return;
+function createLetterMap(word) {
+  const map = new Map();
 
-  let correct = 0;
-  let contains = 0;
-  let wrong = 0;
-
-  for (let i = 0; i < answer.length; ++i) {
-    if (answer[i] == guess[i]) {
-      ++correct;
-    } else if (answer.includes(guess[i])) {
-      ++contains;
-      if (i < guess.length - 1) {
-        guess = guess.substring(0, i) + "-" + guess.substring(i + 1);
-      } else {
-        guess = guess.substring(0, i) + "-";
-      }
-    } else {
-      ++wrong;
-    }
+  for (const letter of word) {
+    map.set(letter, (map.get(letter) || 0) + 1);
   }
 
-  const values = [correct, contains, wrong];
+  return map;
+}
 
+function setIndicatorValues(values) {
   const y = state.y;
   for (let i = 0; i < 3; ++i) {
     const x = WORDLENGTH + i;
     const tile = getTile(x, y);
     tile.textContent = values[i].toString();
   }
+}
 
-  if (correct === WORDLENGTH) {
-    correctAnswer();
-  } else if (wrong === WORDLENGTH) {
+function evaluateGuess(guess) {
+  guess = guess.toLowerCase();
+  const answer = state.word.toLowerCase();
+  if (answer.length != guess.length) return;
+
+  let correct = 0;
+  let contains = 0;
+
+  let letters = createLetterMap(answer);
+
+  for (let i = 0; i < answer.length; ++i) {
+    if (answer[i] == guess[i]) {
+      ++correct;
+      letters.set(guess[i], (letters.get(guess[i]) - 1));
+    }
+  }
+
+  for (const letter of guess) {
+    if (letters.has(letter) && letters.get(letter) > 0) {
+      ++contains;
+      letters.set(letter, (letters.get(letter) - 1));
+    }
+  }
+
+  let wrong = WORDLENGTH - (correct + contains);
+
+  if (wrong === WORDLENGTH) {
     changeRowColor(state.y, "red");
+  }
+  
+  const values = [correct, contains, wrong];
+  setIndicatorValues(values);
+
+  if (answer == guess) {
+    correctAnswer();
   }
 }
 
@@ -162,54 +184,50 @@ function cycleEnterAndNewGame() {
   }
 }
 
-function resetMessageBox() {
+function initializeMessageBox() {
   const messageBox = document.getElementById("message-box");
   messageBox.textContent = "";
-  messageBox.setAttribute("class", "hidden");
+  messageBox.classList.add("hidden");
 }
 
 function correctAnswer() {
   changeRowColor(state.y, "green");
   showMessage("Onnittelut, ratkaisit sanan!");
-
+  state.gameEnded = true;
   cycleEnterAndNewGame();
 }
 
 function isRealWord(word) {
-  return wordset.includes(word);
+  return wordset.includes(word.toLowerCase());
 }
 
 function submitAnswer() {
   if (state.x < WORDLENGTH) {
     return;
   }
-
+  
   const y = state.y;
-  if (y === GUESSLIMIT - 1) {
-    outOfGuesses();
-    return;
-  }
-
+  
   let guess = "";
-  for (let x = 0; x < 5; ++x) {
+  for (let x = 0; x < WORDLENGTH; ++x) {
     const tile = getTile(x, y);
     tile.classList.add("final");
     guess += tile.textContent;
   }
-  guess = guess.toLowerCase();
 
   if (!isRealWord(guess)) {
     setLetterColor();
     return;
   }
 
-
-  const answer = getWord();
-
-  setIndicators(answer, guess);
-
+  evaluateGuess(guess);
   resetX();
   incrementY();
+
+  if (y === GUESSLIMIT) {
+    outOfGuesses();
+    return;
+  }
 }
 
 function resetTileTextColor() {
@@ -235,6 +253,7 @@ function showMessage(message) {
 }
 
 function outOfGuesses() {
+  state.gameEnded = true;
   showMessage("Yritykset loppuivat kesken.");
   cycleEnterAndNewGame();
 }
@@ -246,18 +265,6 @@ function eraseLetter() {
   const y = state.y;
   const tile = getTile(x, y);
   tile.textContent = "";
-}
-
-function generateGrid() {
-  generateWordTiles(WORDLENGTH, GUESSLIMIT);
-  generateIndicatorTiles(WORDLENGTH, GUESSLIMIT);
-  
-  for (let i = 0; i < tiles.length; ++i) {
-    for (let j = 0; j < tiles[0].length; ++j) {
-      const tile = tiles[i][j];
-      grid.append(tile);
-    }
-  }
 }
 
 async function fetchJSONData() {
@@ -277,41 +284,6 @@ async function fetchJSONData() {
   }
 }
 
-document.addEventListener("keyPressed", (event) => {
-  const key = event.detail.key;
-  if (key.toUpperCase() === "ENTER") {
-    submitAnswer();
-    return;
-  } else if (key.toUpperCase() === "BACKSPACE") {
-    eraseLetter();
-    return;
-  } else if (key.toUpperCase() === "NEW-GAME") {
-    newGame();
-  }
-
-  const x = state.x;
-  const y = state.y;
-  const allowed = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "Ä", "Ö"];
-
-  if (x === WORDLENGTH) {
-    return;
-  }
-
-  if (!allowed.includes(key)) return;
-  const tile = getTile(x, y);
-  tile.textContent = event.detail.key;
-  localStorage.setItem("tiles", JSON.stringify(tiles));
-  incrementX();
-}
-)
-
-document.addEventListener("keydown", (event) => {
-  const key = event.key.toUpperCase();
-  document.dispatchEvent(new CustomEvent("keyPressed", {
-    detail: { key }
-  }));
-})
-
 function initializeKeyboard() {
   if (keyboardInitialized) return;
   const elements = document.getElementsByClassName("keyboard-key");
@@ -326,23 +298,65 @@ function initializeKeyboard() {
   keyboardInitialized = true;
 }
 
-function resetGrid() {
+function initializeGrid() {
   grid.replaceChildren();
-  generateGrid();
+  generateWordTiles(WORDLENGTH, GUESSLIMIT);
+  generateIndicatorTiles(WORDLENGTH, GUESSLIMIT);
+
+  for (let i = 0; i < tiles.length; ++i) {
+    for (let j = 0; j < tiles[0].length; ++j) {
+      const tile = tiles[i][j];
+      grid.append(tile);
+    }
+  }
 }
 
-function resetState() {
+function initializeState() {
   resetX();
   resetY();
-  state.gameStarted = false;
+  state.gameEnded = false;
 }
 
 function newGame() {
-  resetGrid();
+  initializeGrid();
   setWord();
-  resetState();
-  resetMessageBox();
+  initializeState();
+  initializeMessageBox();
 }
 
 initializeKeyboard();
 newGame();
+
+document.addEventListener("keyPressed", (event) => {
+  if (state.gameEnded) return;
+  const key = event.detail.key;
+  if (key.toUpperCase() === "ENTER") {
+    submitAnswer();
+    return;
+  } else if (key.toUpperCase() === "BACKSPACE") {
+    eraseLetter();
+    return;
+  } else if (key.toUpperCase() === "NEW-GAME") {
+    newGame();
+    return;
+  }
+
+  const x = state.x;
+  const y = state.y;
+
+  if (x === WORDLENGTH) {
+    return;
+  }
+
+  if (!allowed.includes(key)) return;
+  const tile = getTile(x, y);
+  tile.textContent = event.detail.key;
+  incrementX();
+})
+
+document.addEventListener("keydown", (event) => {
+  const key = event.key.toUpperCase();
+  document.dispatchEvent(new CustomEvent("keyPressed", {
+    detail: { key }
+  }));
+})
