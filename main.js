@@ -24,6 +24,7 @@ function generateWordTiles(width, height) {
       tile.type = "button";
       tile.id = `${y}-${x}`;
       tile.setAttribute("class", "letter-tile tile default");
+      tile.setAttribute("tabindex", "-1");
       tile.addEventListener("click", cycleColor);
 
       tiles[y][x] = tile;
@@ -38,7 +39,10 @@ function generateIndicatorTiles(width, height) {
       tile.id = `${y}-${x}`;
 
       const color = colors[x - width];
-      tile.setAttribute("class", `tile ${color}`);
+      tile.setAttribute("class", `indicator-tile tile ${color}`);
+
+      const textBox = document.createElement("p");
+      tile.append(textBox);
 
       tiles[y][x] = tile;
     }
@@ -53,7 +57,7 @@ function cycleColor(event) {
   const tile = event.currentTarget;
   if (!tile.className.includes("final")) return;
   const colors = ["green", "yellow", "red", "default"];
-  let currentColor = 0;
+  let currentColor = colors.length - 1;
   for (let i = 0; i < colors.length; ++i) {
     if (tile.className.includes(colors[i])) {
       currentColor = i;
@@ -119,14 +123,19 @@ function setIndicatorValues(values) {
   for (let i = 0; i < 3; ++i) {
     const x = WORDLENGTH + i;
     const tile = getTile(x, y);
-    tile.textContent = values[i].toString();
+    tile.style.animationDelay = `${i * 100}ms`;
+    tile.classList.add("tile-show");
+    const textBox = tile.children[0];
+    textBox.classList.add("text-show");
+    textBox.textContent = values[i].toString();
+    textBox.style.animationDelay = `${i*100}ms`;
   }
 }
 
 function evaluateGuess(guess) {
   guess = guess.toLowerCase();
   const answer = state.word.toLowerCase();
-  if (answer.length != guess.length) return;
+  if (answer.length !== guess.length) return;
 
   let correct = 0;
   let contains = 0;
@@ -134,13 +143,16 @@ function evaluateGuess(guess) {
   let letters = createLetterMap(answer);
 
   for (let i = 0; i < answer.length; ++i) {
-    if (answer[i] == guess[i]) {
+    if (answer[i] === guess[i]) {
       ++correct;
       letters.set(guess[i], (letters.get(guess[i]) - 1));
     }
   }
 
-  for (const letter of guess) {
+  for (let i = 0; i < answer.length; ++i) {
+    if (answer[i] === guess[i]) continue; 
+  
+    const letter = guess[i];
     if (letters.has(letter) && letters.get(letter) > 0) {
       ++contains;
       letters.set(letter, (letters.get(letter) - 1));
@@ -156,7 +168,7 @@ function evaluateGuess(guess) {
   const values = [correct, contains, wrong];
   setIndicatorValues(values);
 
-  if (answer == guess) {
+  if (answer === guess) {
     correctAnswer();
   }
 }
@@ -188,7 +200,7 @@ function initializeMessageBox() {
 
 function correctAnswer() {
   changeRowColor(state.y, "green");
-  showMessage("Onnittelut, ratkaisit sanan!");
+  showMessage("RATKAISIT SANAN!");
   state.gameEnded = true;
   updateEnter();
 }
@@ -203,7 +215,7 @@ function submitAnswer() {
   }
   
   const y = state.y; 
-  
+
   let guess = "";
   for (let x = 0; x < WORDLENGTH; ++x) {
     const tile = getTile(x, y);
@@ -250,7 +262,7 @@ function showMessage(message) {
 
 function outOfGuesses() {
   state.gameEnded = true;
-  showMessage("Yritykset loppuivat kesken.");
+  showMessage(`SANA OLI "${state.word.toUpperCase()}"`);
   updateEnter();
 }
 
@@ -291,6 +303,11 @@ function initializeKeyboard() {
         detail: { key }
       }));
     })
+
+    // element.addEventListener("contextmenu", (event) => {
+    //   event.preventDefault();
+    //   cycleColor(event);
+    // })
   }
   keyboardInitialized = true;
 }

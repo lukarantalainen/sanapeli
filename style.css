@@ -13,6 +13,26 @@ body {
   background-color: #121212;
 }
 
+.navbar {
+  max-width: 500px;
+  height: 50px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+}
+
+.topbutton {
+  border: none;
+  width: 40px;
+  height: 40px;
+  color: white;
+  background-color: transparent;
+  border-radius: 10px;
+  /* padding: 10px; */
+}
+
 .game {
   width: 100%;
   height: 100%;
@@ -51,7 +71,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
   transition-duration: 150ms;
 }
 
@@ -60,19 +79,46 @@ body {
   user-select: none;
 }
 
+.tile-show {
+  perspective: 3000px;
+  animation: flip 300ms ease-in-out;
+}
+
+.text-show {
+  animation: show-letter 300ms ease-in-out backwards;
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateX(180deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes show-letter {
+    0% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
 .red {
-  background-color: rgb(255, 51, 51);
-  border: 2px solid rgb(255, 51, 51);
+  background-color: rgb(255, 51, 51) !important;
+  border: 2px solid rgb(255, 51, 51) !important;
 }
 
 .yellow {
-  background-color: #FFC100;
-  border: 2px solid #FFC100;
+  background-color: #FFC100 !important;
+  border: 2px solid #FFC100 !important;
 }
 
 .green {
-  background-color: rgb(118, 201, 63);
-  border: 2px solid rgb(118, 201, 63);
+  background-color: rgb(118, 201, 63) !important;
+  border: 2px solid rgb(118, 201, 63) !important;
 }
 
 .final {
@@ -107,7 +153,6 @@ body {
   align-items: center;
   flex: 1;
   height: 50px;
-  /* background-color: rgb(52, 147, 255); */
   background-color: inherit;
   border: 2px solid gray;
   border-radius: 5px;
@@ -144,17 +189,14 @@ body {
   visibility: hidden;
 }
 
-p {
-  color: white;
-  font-weight: 800;
-  font-size: 24px;
-}
-
 .message {
   display: flex;
   justify-content: center;
   align-items: center;
   height: 50px;
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
 }
 
 .red-text {
@@ -172,7 +214,7 @@ p {
   }
 
   .keyboard-key {
-    transition: 
+    transition:
       filter 0ms ease;
   }
 
