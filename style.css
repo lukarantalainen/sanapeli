@@ -25,16 +25,6 @@ body {
   padding: 10px;
 }
 
-.topbutton {
-  border: none;
-  width: 40px;
-  height: 40px;
-  color: white;
-  background-color: transparent;
-  border-radius: 10px;
-  /* padding: 10px; */
-}
-
 .game {
   flex: 1;
   margin: 0 auto;
@@ -252,6 +242,12 @@ body {
 }
 
 .button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  color: white;
   background-color: #353535;
   border-radius: 10px;
   border: none;
@@ -271,9 +267,9 @@ body {
 }
 
 .example {
-  width: 400px;
   display: grid;
+  width: 400px;
+  height: 46px;
   grid-template-columns: repeat(8, 1fr);
-  aspect-ratio: 8/1;
   column-gap: 5px;
 }
