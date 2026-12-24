@@ -233,7 +233,7 @@ body {
 }
 
 .help {
-  position: absolute;
+  position: fixed;
   background-color: #252525;
   padding: 10px;
   border-radius: 10px;
@@ -244,6 +244,7 @@ body {
   gap: 1em;
   color: white;
   max-width: 500px;
+  margin: 5px;
 }
 
 .button {
@@ -273,7 +274,7 @@ body {
 
 .example {
   display: grid;
-  width: 400px;
+  max-width: 400px;
   height: 46px;
   grid-template-columns: repeat(8, 1fr);
   column-gap: 5px;
