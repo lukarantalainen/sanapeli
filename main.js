@@ -377,3 +377,17 @@ document.addEventListener("keydown", (event) => {
     detail: { key }
   }));
 })
+
+const helpBox = document.getElementById("help");
+
+const showHelpButton = document.getElementById("show-help-button");
+showHelpButton.addEventListener("click", (event) => {
+  helpBox.style.display = "flex";
+})
+
+const closeHelpButton = document.getElementById("close-help-button");
+closeHelpButton.addEventListener("click", (event) => {
+  helpBox.style.display = "none";
+})
+
+

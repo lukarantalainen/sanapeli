@@ -1,19 +1,20 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=input,keyboard_backspace,ios_share,help" />
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=input,keyboard_backspace,ios_share,help,close" />
 </head>
 
 <body>
   <header class="topbar">
     <div class="navbar">
-      <button id="help" class="topbutton">
+      <button id="show-help-button" class="topbutton button">
         <span class="material-symbols-outlined">help</span>
       </button>
-      
-      <button id="share" class="topbutton"><span class="material-symbols-outlined">ios_share</span></button>
+
+      <button id="share" class="topbutton button"><span class="material-symbols-outlined">ios_share</span></button>
     </div>
   </header>
   <div class="game">
@@ -106,6 +107,40 @@
         <div class="spacer"></div>
         <div class="spacer"></div>
       </div>
+    </div>
+    <div id="help" class="help">
+      <button id="close-help-button" type="button" class="close button">
+        <span class="material-symbols-outlined">
+          close
+        </span>
+      </button>
+      <h2>Ohjeet</h2>
+      <hr>
+      <p>Arvaa kysyttävä sana. Sinulla on 8 yritystä käytettävänäsi.</p>
+      <p>Jokaisen arvauksen jälkeen rivin oikealla puolella on ruutua,
+        joiden avulla voi päätellä oikean sanan.</p>
+      <p>Vihreä: montako kirjainta on oikein ja oikealla paikalla.</p>
+      <p>Keltainen: montako oikeaa kirjainta mutta väärällä paikalla.</p>
+      <p>Punainen: montako kirjainta on kokonaan väärin.</p>
+      <hr>
+      <h3>Esimerkki:</h3>
+      <div class="example">
+        <div class="tile letter-tile">K</div>
+        <div class="tile letter-tile">I</div>
+        <div class="tile letter-tile">S</div>
+        <div class="tile letter-tile">S</div>
+        <div class="tile letter-tile">A</div>
+        <div class="tile green">2</div>
+        <div class="tile yellow">1</div>
+        <div class="tile red">2</div>
+      </div>
+      <p>Arvaus: KISSA</p>
+      <p>Oikea sana: SITOA</p>
+      <h4>Selitys: </h4>
+      <p>Kirjaimet I ja A ovat oikeilla paikoilla (2 vihreää). Toinen S
+        kirjain kuuluu sanaan SITOA, mutta on väärällä paikalla (1 keltainen).
+        Toinen S kirjain ja K ovat ylimääräisiä (2 punaista).
+      </p>
     </div>
   </div>
 </body>
